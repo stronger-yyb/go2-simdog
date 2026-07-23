@@ -1,0 +1,29 @@
+# ROS 2 / colcon generated directories
+build/
+install/
+log/
+
+# ROS runtime
+.ros/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ROS bags
+*.bag
+*.bag.active
+*.db3
+*.mcap
+
+# Temporary and crash files
+core
+core.*
+*.tmp
