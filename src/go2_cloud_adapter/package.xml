@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>go2_cloud_adapter</name>
+  <version>0.1.0</version>
+
+  <description>
+    Point-cloud preprocessing adapter for Go2 and SCAN-Planner.
+  </description>
+
+  <maintainer email="hachimi@example.com">
+    hachimi
+  </maintainer>
+
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>pcl_conversions</depend>
+
+  <build_depend>libpcl-all-dev</build_depend>
+  <build_export_depend>libpcl-all-dev</build_export_depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

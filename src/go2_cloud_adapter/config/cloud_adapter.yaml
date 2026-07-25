@@ -1,0 +1,38 @@
+go2_cloud_adapter:
+  ros__parameters:
+    use_sim_time: true
+
+    input_topic: /velodyne_points
+    output_topic: /planning/cloud
+
+    # 当前 Velodyne 点云的 frame_id。
+    expected_frame: velodyne
+
+    # 删除距离雷达过近的噪声和过远点。
+    min_range: 0.30
+    max_range: 8.00
+
+    # 0.05 m 与后续局部占据地图分辨率相近。
+    # 设为 0.0 可以关闭降采样。
+    voxel_leaf_size: 0.05
+
+    enable_self_filter: true
+
+    # 以下坐标全部相对于 velodyne。
+    #
+    # 当前 Velodyne 位于 base_link 前方约 0.20 m、
+    # 上方约 0.118 m。
+    #
+    # 该盒子覆盖机身、腿部以及机器人正下方的一小块区域。
+    self_min_x: -0.65
+    self_max_x: 0.20
+
+    self_min_y: -0.35
+    self_max_y: 0.35
+
+    self_min_z: -0.65
+    self_max_z: 0.10
+
+    # 每处理 30 帧输出一次点数统计。
+    # 设置为 0 可以关闭统计日志。
+    log_every_n_frames: 30

@@ -1,0 +1,18 @@
+go2_state_adapter:
+  ros__parameters:
+    use_sim_time: true
+
+    input_odom_topic: /odom/ground_truth
+
+    body_odom_topic: /planning/body_odom
+    sensor_odom_topic: /planning/sensor_odom
+
+    expected_fixed_frame: world
+    body_frame: base_link
+    sensor_frame: velodyne
+
+    tf_timeout: 0.1
+
+    # 第一阶段只要求传递传感器位姿。
+    # 传感器线速度与 base_link 线速度存在杆臂差异。
+    publish_sensor_twist: false

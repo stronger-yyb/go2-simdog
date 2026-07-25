@@ -1,0 +1,4 @@
+[submodule "src/SCAN-Planner"]
+	path = src/SCAN-Planner
+	url = https://github.com/wuyi2121/SCAN-Planner.git
+	branch = ros2-community
