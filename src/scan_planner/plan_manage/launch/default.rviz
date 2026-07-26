@@ -249,8 +249,8 @@ Visualization Manager:
         Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /quad_0/path
-      Value: true
+        Value: /planning/path
+      Value: false
     - Alpha: 1
       Autocompute Intensity Bounds: true
       Autocompute Value Bounds:
@@ -315,7 +315,7 @@ Visualization Manager:
         Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Best Effort
-        Value: /quad_0/cloud
+        Value: /planning/cloud
       Use Fixed Frame: true
       Use rainbow: true
       Value: true

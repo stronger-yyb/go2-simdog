@@ -104,41 +104,17 @@ def generate_launch_description() -> LaunchDescription:
 
                 "expected_fixed_frame": "world",
                 "body_frame": "base_link",
+                "footprint_frame": "base_footprint",
                 "sensor_frame": "velodyne",
 
+                "publish_world_tf": True,
                 "tf_timeout": 0.2,
                 "publish_sensor_twist": False,
             }
         ],
     )
-
     # ------------------------------------------------------------------
-    # 4. 发布 world -> base_footprint
-    #
-    # 已有 TF：
-    #   base_footprint -> base_link
-    #
-    # 新增后形成：
-    #   world -> base_footprint -> base_link -> velodyne / legs / ...
-    # ------------------------------------------------------------------
-    ground_truth_tf = Node(
-        package="go2_state_adapter",
-        executable="ground_truth_tf_node",
-        name="ground_truth_tf_node",
-        output="screen",
-        parameters=[
-            {
-                "use_sim_time": True,
-
-                "input_odom_topic": "/odom/ground_truth",
-                "parent_frame": "world",
-                "child_frame": "base_link",
-            }
-        ],
-    )
-
-    # ------------------------------------------------------------------
-    # 5. Velodyne 点云适配器
+    # 4. Velodyne 点云适配器
     # ------------------------------------------------------------------
     cloud_adapter = Node(
         package="go2_cloud_adapter",
@@ -169,7 +145,7 @@ def generate_launch_description() -> LaunchDescription:
     )
 
     # ------------------------------------------------------------------
-    # 6. SCAN 规划节点
+    # 5. SCAN 规划节点
     # ------------------------------------------------------------------
     planner = Node(
         package="scan_planner",
@@ -205,7 +181,7 @@ def generate_launch_description() -> LaunchDescription:
     )
 
     # ------------------------------------------------------------------
-    # 7. 闭环控制器
+    # 6. 闭环控制器
     # ------------------------------------------------------------------
     closed_loop_controller = Node(
         package="scan_planner",
@@ -265,7 +241,6 @@ def generate_launch_description() -> LaunchDescription:
         planner_rviz,
 
         state_adapter,
-        ground_truth_tf,
         cloud_adapter,
 
         planner,
