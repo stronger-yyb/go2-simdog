@@ -40,6 +40,8 @@ setup(
         "console_scripts": [
             "state_adapter_node = "
             "go2_state_adapter.state_adapter_node:main",
+            "ground_truth_tf_node = "
+            "go2_state_adapter.ground_truth_tf_node:main",
         ],
     },
 )

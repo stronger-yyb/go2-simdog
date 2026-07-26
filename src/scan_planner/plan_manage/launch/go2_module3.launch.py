@@ -1,10 +1,18 @@
 import os
 
 from ament_index_python.packages import get_package_share_directory
+
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    SetEnvironmentVariable,
+    UnsetEnvironmentVariable,
+)
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+
 from launch_ros.actions import Node
 
 
@@ -23,8 +31,18 @@ def generate_launch_description() -> LaunchDescription:
         "config",
         "controllers.yaml",
     )
-    
+
+    # CMake 会把 launch/default.rviz 安装到：
+    # share/scan_planner/rviz/default.rviz
+    planner_rviz_config = os.path.join(
+        scan_share,
+        "rviz",
+        "default.rviz",
+    )
+
+    # ------------------------------------------------------------------
     # 1. Go2 Gazebo + CHAMP + ros2_control + Velodyne
+    # ------------------------------------------------------------------
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -35,12 +53,42 @@ def generate_launch_description() -> LaunchDescription:
         ),
         launch_arguments={
             "use_sim_time": "true",
-            "rviz": LaunchConfiguration("rviz"),
+
+            # 重要：
+            # 禁止子 launch 启动 CHAMP 自带 RViz。
+            # RViz 在本文件中单独启动。
+            "rviz": "false",
+
             "gui": LaunchConfiguration("gui"),
         }.items(),
     )
 
-    # 2. Ground-truth 状态适配器
+    # ------------------------------------------------------------------
+    # 2. 单独启动 SCAN-Planner RViz
+    # ------------------------------------------------------------------
+    planner_rviz = Node(
+        package="rviz2",
+        executable="rviz2",
+        name="rviz2",
+        output="screen",
+        condition=IfCondition(
+            LaunchConfiguration("rviz")
+        ),
+        arguments=[
+            "-d",
+            planner_rviz_config,
+        ],
+        parameters=[
+            {
+                # 重要：防止 RViz 使用墙钟时间。
+                "use_sim_time": True,
+            }
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # 3. Ground-truth 状态适配器
+    # ------------------------------------------------------------------
     state_adapter = Node(
         package="go2_state_adapter",
         executable="state_adapter_node",
@@ -64,7 +112,34 @@ def generate_launch_description() -> LaunchDescription:
         ],
     )
 
-    # 3. Velodyne 点云适配器
+    # ------------------------------------------------------------------
+    # 4. 发布 world -> base_footprint
+    #
+    # 已有 TF：
+    #   base_footprint -> base_link
+    #
+    # 新增后形成：
+    #   world -> base_footprint -> base_link -> velodyne / legs / ...
+    # ------------------------------------------------------------------
+    ground_truth_tf = Node(
+        package="go2_state_adapter",
+        executable="ground_truth_tf_node",
+        name="ground_truth_tf_node",
+        output="screen",
+        parameters=[
+            {
+                "use_sim_time": True,
+
+                "input_odom_topic": "/odom/ground_truth",
+                "parent_frame": "world",
+                "child_frame": "base_link",
+            }
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # 5. Velodyne 点云适配器
+    # ------------------------------------------------------------------
     cloud_adapter = Node(
         package="go2_cloud_adapter",
         executable="cloud_adapter_node",
@@ -93,10 +168,9 @@ def generate_launch_description() -> LaunchDescription:
         ],
     )
 
-    # 4. SCAN 规划节点
-    #
-    # 注意：这里没有 remappings。
-    # 因为你已经在 SCAN 源码中直接订阅 /planning/...。
+    # ------------------------------------------------------------------
+    # 6. SCAN 规划节点
+    # ------------------------------------------------------------------
     planner = Node(
         package="scan_planner",
         executable="scan_planner_node",
@@ -106,15 +180,17 @@ def generate_launch_description() -> LaunchDescription:
             planner_yaml,
             {
                 "use_sim_time": True,
+
+                # RViz 2D Goal Pose 模式。
                 "fsm.navi_mode": 1,
 
                 "grid_map.frame_id": "world",
                 "grid_map.sensor_type": "lidar",
 
-                # /planning/cloud 里的点属于 velodyne。
+                # /planning/cloud 中的点仍属于 velodyne 坐标系。
                 "grid_map.cloud_is_world": False,
 
-                # /planning/sensor_odom 已经是 T_world_velodyne。
+                # /planning/sensor_odom 已经表示 T_world_velodyne。
                 "grid_map.need_extrinsic": False,
 
                 # 首轮测试限制速度。
@@ -127,6 +203,10 @@ def generate_launch_description() -> LaunchDescription:
             },
         ],
     )
+
+    # ------------------------------------------------------------------
+    # 7. 闭环控制器
+    # ------------------------------------------------------------------
     closed_loop_controller = Node(
         package="scan_planner",
         executable="closed_loop_controller",
@@ -139,20 +219,55 @@ def generate_launch_description() -> LaunchDescription:
             },
         ],
     )
-    return LaunchDescription(
-        [
-            DeclareLaunchArgument(
-                "rviz",
-                default_value="true",
-            ),
-            DeclareLaunchArgument(
-                "gui",
-                default_value="true",
-            ),
-            gazebo,
-            state_adapter,
-            cloud_adapter,
-            planner,
-            closed_loop_controller,
-        ]
-    )
+
+    return LaunchDescription([
+        # --------------------------------------------------------------
+        # Launch 参数
+        # --------------------------------------------------------------
+        DeclareLaunchArgument(
+            "rviz",
+            default_value="true",
+            description="Launch SCAN-Planner RViz",
+        ),
+
+        DeclareLaunchArgument(
+            "gui",
+            default_value="true",
+            description="Launch Gazebo GUI",
+        ),
+
+        # --------------------------------------------------------------
+        # NVIDIA OpenGL
+        # --------------------------------------------------------------
+        UnsetEnvironmentVariable(
+            name="LIBGL_ALWAYS_SOFTWARE"
+        ),
+
+        SetEnvironmentVariable(
+            name="__NV_PRIME_RENDER_OFFLOAD",
+            value="1",
+        ),
+
+        SetEnvironmentVariable(
+            name="__GLX_VENDOR_LIBRARY_NAME",
+            value="nvidia",
+        ),
+
+        SetEnvironmentVariable(
+            name="__VK_LAYER_NV_optimus",
+            value="NVIDIA_only",
+        ),
+
+        # --------------------------------------------------------------
+        # 启动顺序
+        # --------------------------------------------------------------
+        gazebo,
+        planner_rviz,
+
+        state_adapter,
+        ground_truth_tf,
+        cloud_adapter,
+
+        planner,
+        closed_loop_controller,
+    ])
