@@ -1,0 +1,14 @@
+<library path="hybrid_guidance_controller">
+
+  <class
+    name="hybrid_guidance_controller/HybridGuidanceController"
+    type="hybrid_guidance_controller::HybridGuidanceController"
+    base_class_type="nav2_core::Controller">
+
+    <description>
+      Hybrid human-dog local guidance controller.
+    </description>
+
+  </class>
+
+</library>

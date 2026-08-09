@@ -205,23 +205,31 @@ def generate_launch_description():
         remappings=[("odometry/filtered", "odom/local")],
     )
 
-    # footprint_to_odom_ekf = Node(
-    #     package="robot_localization",
-    #     executable="ekf_node",
-    #     name="footprint_to_odom_ekf",
-    #     output="screen",
-    #     parameters=[
-    #         {"base_link_frame": LaunchConfiguration("base_link_frame")},
-    #         {"use_sim_time": LaunchConfiguration("use_sim_time")},
-    #         os.path.join(
-    #             get_package_share_directory("champ_base"),
-    #             "config",
-    #             "ekf",
-    #             "footprint_to_odom.yaml",
-    #         ),
-    #     ],
-    #     remappings=[("odometry/filtered", "odom")],
-    # )
+    # ============================================================
+    # 修改点：启用 footprint_to_odom_ekf 节点
+    # 明确指定 base_link_frame 为 "base_footprint"
+    # ============================================================
+    footprint_to_odom_ekf = Node(
+        package="robot_localization",
+        executable="ekf_node",
+        name="footprint_to_odom_ekf",
+        output="screen",
+        parameters=[
+            {
+                "use_sim_time": LaunchConfiguration("use_sim_time"),
+                "base_link_frame": "base_footprint",  # 明确指定为 base_footprint
+            },
+            os.path.join(
+                get_package_share_directory("champ_base"),
+                "config",
+                "ekf",
+                "footprint_to_odom.yaml",
+            ),
+        ],
+        remappings=[
+            ("odometry/filtered", "odom")  # 输出标准的 /odom 话题
+        ],
+    )
 
     rviz2 = Node(
         package='rviz2',
@@ -259,7 +267,7 @@ def generate_launch_description():
             quadruped_controller_node,
             state_estimator_node,
             base_to_footprint_ekf,
-            # footprint_to_odom_ekf,
+            footprint_to_odom_ekf,  # <--- 取消注释，启用该节点
             rviz2
         ]
     )

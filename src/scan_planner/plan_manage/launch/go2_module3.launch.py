@@ -5,6 +5,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
+    GroupAction,
     IncludeLaunchDescription,
     SetEnvironmentVariable,
     UnsetEnvironmentVariable,
@@ -19,7 +20,9 @@ from launch_ros.actions import Node
 def generate_launch_description() -> LaunchDescription:
     scan_share = get_package_share_directory("scan_planner")
     go2_config_share = get_package_share_directory("go2_config")
-
+    champ_description_share = get_package_share_directory(
+    "champ_description"
+    )
     planner_yaml = os.path.join(
         scan_share,
         "config",
@@ -35,32 +38,35 @@ def generate_launch_description() -> LaunchDescription:
     # CMake 会把 launch/default.rviz 安装到：
     # share/scan_planner/rviz/default.rviz
     planner_rviz_config = os.path.join(
-        scan_share,
+        champ_description_share,
         "rviz",
-        "default.rviz",
+        "urdf_viewer.rviz",
     )
 
     # ------------------------------------------------------------------
     # 1. Go2 Gazebo + CHAMP + ros2_control + Velodyne
     # ------------------------------------------------------------------
-    gazebo = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(
-                go2_config_share,
-                "launch",
-                "gazebo_velodyne.launch.py",
+    gazebo = GroupAction(
+        scoped=True,
+        actions=[
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(
+                        go2_config_share,
+                        "launch",
+                        "gazebo_velodyne.launch.py",
+                    )
+                ),
+                launch_arguments={
+                    "use_sim_time": "true",
+
+                    # 只在子 launch 作用域内关闭 CHAMP RViz
+                    "rviz": "false",
+
+                    "gui": LaunchConfiguration("gui"),
+                }.items(),
             )
-        ),
-        launch_arguments={
-            "use_sim_time": "true",
-
-            # 重要：
-            # 禁止子 launch 启动 CHAMP 自带 RViz。
-            # RViz 在本文件中单独启动。
-            "rviz": "false",
-
-            "gui": LaunchConfiguration("gui"),
-        }.items(),
+        ],
     )
 
     # ------------------------------------------------------------------
@@ -69,10 +75,10 @@ def generate_launch_description() -> LaunchDescription:
     planner_rviz = Node(
         package="rviz2",
         executable="rviz2",
-        name="rviz2",
+        name="scan_planner_rviz",
         output="screen",
         condition=IfCondition(
-            LaunchConfiguration("rviz")
+            LaunchConfiguration("planner_rviz")
         ),
         arguments=[
             "-d",
@@ -201,7 +207,7 @@ def generate_launch_description() -> LaunchDescription:
         # Launch 参数
         # --------------------------------------------------------------
         DeclareLaunchArgument(
-            "rviz",
+            "planner_rviz",
             default_value="true",
             description="Launch SCAN-Planner RViz",
         ),

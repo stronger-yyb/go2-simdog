@@ -1851,6 +1851,12 @@
       </link>
       <static>1</static>
     </model>
+   
+    <!-- Gazebo ROS 2 state plugin -->
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <update_rate>10.0</update_rate>
+    </plugin>
+    
     <state world_name='default'>
       <sim_time>164 273000000</sim_time>
       <real_time>164 859568681</real_time>

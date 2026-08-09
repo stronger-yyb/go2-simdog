@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<package format="3">
+
+  <name>hybrid_guidance_bringup</name>
+  <version>0.0.1</version>
+
+  <description>
+    Nav2 bringup for hybrid guide-dog local planning.
+  </description>
+
+  <maintainer email="example@example.com">
+    hachimi
+  </maintainer>
+
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <exec_depend>nav2_controller</exec_depend>
+  <exec_depend>nav2_costmap_2d</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+
+  <exec_depend>nav2_dwb_controller</exec_depend>
+  <exec_depend>hybrid_guidance_controller</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+
+</package>

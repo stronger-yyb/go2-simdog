@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+
+<sdf version="1.6">
+
+  <model name="human">
+
+    <static>false</static>
+
+    <link name="human_base">
+
+      <!--
+        第一版人体由 planar move 插件直接在 XY 平面移动。
+        不需要重力。
+      -->
+      <gravity>false</gravity>
+
+      <self_collide>false</self_collide>
+
+      <inertial>
+        <pose>0 0 0.85 0 0 0</pose>
+
+        <mass>70.0</mass>
+
+        <inertia>
+          <ixx>10.0</ixx>
+          <iyy>10.0</iyy>
+          <izz>5.0</izz>
+
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyz>0.0</iyz>
+        </inertia>
+      </inertial>
+
+
+      <!-- 身体 -->
+      <visual name="body_visual">
+
+        <pose>0 0 0.7 0 0 0</pose>
+
+        <geometry>
+          <cylinder>
+            <radius>0.22</radius>
+            <length>1.40</length>
+          </cylinder>
+        </geometry>
+
+        <material>
+          <ambient>0.15 0.35 0.85 1.0</ambient>
+          <diffuse>0.15 0.35 0.85 1.0</diffuse>
+        </material>
+
+      </visual>
+
+
+      <!-- 头 -->
+      <visual name="head_visual">
+
+        <pose>0 0 1.55 0 0 0</pose>
+
+        <geometry>
+          <sphere>
+            <radius>0.15</radius>
+          </sphere>
+        </geometry>
+
+        <material>
+          <ambient>0.85 0.65 0.50 1.0</ambient>
+          <diffuse>0.85 0.65 0.50 1.0</diffuse>
+        </material>
+
+      </visual>
+
+
+      <!--
+        注意：
+        第一阶段故意没有 <collision>。
+
+        所以：
+          Gazebo 中看得到人
+          Velodyne 不会把人标成障碍
+          人体碰撞由 SmoothLocalPlanner 的圆模型负责
+      -->
+
+    </link>
+
+
+    <plugin
+      name="human_planar_move"
+      filename="libgazebo_ros_planar_move.so">
+
+      <ros>
+
+        <namespace>/human</namespace>
+
+        <remapping>
+          cmd_vel:=cmd_vel
+        </remapping>
+
+        <remapping>
+          odom:=odom_raw
+        </remapping>
+
+      </ros>
+
+      <update_rate>50.0</update_rate>
+
+      <publish_rate>30.0</publish_rate>
+
+      <publish_odom>true</publish_odom>
+
+      <publish_odom_tf>false</publish_odom_tf>
+
+      <odometry_frame>world</odometry_frame>
+
+      <robot_base_frame>human_base</robot_base_frame>
+
+      <covariance_x>0.0001</covariance_x>
+      <covariance_y>0.0001</covariance_y>
+      <covariance_yaw>0.0001</covariance_yaw>
+
+    </plugin>
+
+  </model>
+
+</sdf>

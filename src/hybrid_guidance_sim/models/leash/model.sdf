@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+
+<sdf version="1.6">
+
+  <model name="guidance_leash">
+
+    <static>false</static>
+
+    <link name="leash_link">
+
+      <gravity>false</gravity>
+
+      <self_collide>false</self_collide>
+
+      <inertial>
+        <mass>0.01</mass>
+
+        <inertia>
+          <ixx>0.001</ixx>
+          <iyy>0.001</iyy>
+          <izz>0.001</izz>
+
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyz>0.0</iyz>
+        </inertia>
+      </inertial>
+
+      <!--
+        注意：
+        cylinder 默认沿模型局部 Z 轴。
+        Python 节点会把它旋转到 human -> dog 方向。
+      -->
+      <visual name="leash_visual">
+
+        <geometry>
+          <cylinder>
+            <radius>0.015</radius>
+            <length>1.31</length>
+          </cylinder>
+        </geometry>
+
+        <material>
+          <ambient>0.95 0.65 0.05 1.0</ambient>
+          <diffuse>0.95 0.65 0.05 1.0</diffuse>
+          <specular>0.20 0.20 0.20 1.0</specular>
+        </material>
+
+      </visual>
+
+      <!--
+        第一阶段故意没有 collision。
+        它只是 Gazebo 可见绳。
+      -->
+
+    </link>
+
+  </model>
+
+</sdf>
